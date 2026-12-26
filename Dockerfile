@@ -18,6 +18,7 @@ COPY .fvmrc /app/
 RUN git clone --depth 1 --branch "$(yq '.flutter' .fvmrc)" \
       https://github.com/flutter/flutter.git /opt/flutter
 ENV PATH="/opt/flutter/bin:${PATH}"
+ENV TAR_OPTIONS=--no-same-owner
 RUN flutter precache --web
 
 RUN curl https://sh.rustup.rs -sSf | bash -s -- -y
@@ -26,7 +27,6 @@ RUN rustup component add rust-src --toolchain nightly
 
 COPY . /app
 RUN ./scripts/prepare-web.sh
-COPY config.* /app/
 RUN flutter pub get
 RUN flutter build web --dart-define=FLUTTER_WEB_CANVASKIT_URL=canvaskit/ --release --source-maps
 
